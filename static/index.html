@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Watermark — a fresh copy</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <script src="/revision.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Watermark home"><img src="/icon.svg" alt="" width="34" height="34"><span>watermark<span class="brand-dot">.</span></span></a>
+      <div class="sidebar-label">YOUR WORKSPACE</div>
+      <button id="cleanNav" class="nav-current nav-button" type="button"><span aria-hidden="true">▧</span> Clean document</button>
+      <button id="reviseNav" class="nav-button" type="button"><span aria-hidden="true">✎</span> Revise text</button>
+      <div class="sidebar-bottom"><span class="local-dot"></span> Runs on your computer<p>Local editing. Optional cloud AI.</p><div class="version">LOCAL EDITION <span>02</span></div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div>TOOLS <span>/</span> Word workspace</div><span class="privacy-pill"><span class="local-dot"></span> You choose what leaves</span></header>
+      <div class="content">
+        <div class="eyebrow">A FRESH COPY, WITHOUT THE EXTRAS</div>
+        <h1>Your document.<br><span>Just the document.</span></h1>
+        <p class="intro">Clean up Word files or revise their text with an engine you choose.<br> Review every change, then save a separate copy.</p>
+        <div class="mode-switch" role="group" aria-label="Document mode"><button id="cleanMode" type="button" class="active" aria-pressed="true">Clean document</button><button id="reviseMode" type="button" aria-pressed="false">Revise text</button></div>
+        <ol class="steps" aria-label="Progress"><li class="active" id="step1"><span>1</span> Choose a file</li><li id="step2"><span>2</span> Review items</li><li id="step3"><span>3</span> Save your copy</li></ol>
+        <div id="error" class="notice error" role="alert" hidden></div>
+        <div id="success" class="notice success" role="status" hidden></div>
+        <section id="uploadPanel" class="upload-panel" aria-label="Choose a document">
+          <input id="fileInput" type="file" accept=".docx,.doc" hidden>
+          <div id="dropzone" class="dropzone">
+            <div class="document-illustration" aria-hidden="true"><div class="doc-paper"><div class="doc-fold"></div><span class="doc-line long"></span><span class="doc-line"></span><span class="doc-line short"></span><div class="doc-mark">Aa</div></div><span class="doc-spark">✦</span></div>
+            <h2>A clean start for your document</h2>
+            <p>Drop a Word file here, or choose one below.</p>
+            <button id="chooseButton" class="button primary" type="button"><span aria-hidden="true">＋</span> Choose document</button>
+            <div class="file-hint">.docx &amp; .doc <span>·</span> Up to 32 MB</div>
+          </div>
+          <div class="upload-foot"><span aria-hidden="true">↳</span> Your original file stays exactly as it is.</div>
+        </section>
+        <section id="busyPanel" class="busy-panel" role="status" hidden><span class="spinner"></span><h2 id="busyTitle">Inspecting your document</h2><p id="busyDetail">Looking for visible marks and document properties, locally.</p></section>
+        <section id="reviewPanel" hidden aria-label="Review removable items">
+          <div class="file-card"><div class="file-icon">W</div><div class="file-info"><h2 id="fileName"></h2><p id="fileDetails"></p></div><button id="replaceButton" class="button subtle" type="button">Change file</button></div>
+          <div id="conversionNote" class="notice info" hidden>Word converted your .doc to .docx locally. The cleaned copy will be a .docx file; conversion may change some formatting.</div>
+          <div id="cleanupControls">
+          <div class="review-heading"><div><h2>Choose what to remove</h2><p>Named watermarks and identifying properties are selected to start.</p></div><span class="review-badge">YOU'RE IN CONTROL</span></div>
+          <div class="tabs" role="tablist" aria-label="Item categories"><button id="visibleTab" class="tab active" role="tab" aria-selected="true" aria-controls="itemsPanel" type="button">Visible marks <span id="visibleCount">0</span></button><button id="metadataTab" class="tab" role="tab" aria-selected="false" aria-controls="itemsPanel" type="button">Metadata <span id="metadataCount">0</span></button></div>
+          <div class="items-toolbar"><label id="ordinaryControl" class="check-label"><input id="showOrdinary" type="checkbox"> Include ordinary document images</label><span id="metadataHint" class="small-note" hidden>Author, application, dates and other properties</span><button id="toggleSelection" class="text-button" type="button">Select shown</button></div>
+          <div id="itemsPanel" class="items-panel" role="tabpanel" aria-labelledby="visibleTab"><div id="items"></div></div>
+          <p class="review-note" id="reviewNote">Unlabelled images may be logos or ordinary artwork. Select only the objects you want removed.</p>
+          </div>
+          <section id="revisionPanel" hidden aria-label="Revise document text">
+            <div class="review-heading"><div><h2>Make the words your own</h2><p>Generate suggestions, edit them, and accept only what you want to keep.</p></div></div>
+            <div id="revisionLoading" class="notice info" role="status">Reading editable paragraphs…</div>
+            <fieldset id="revisionSettings" class="revision-settings" hidden>
+              <div class="settings-grid"><label>Revision engine<select id="provider"><option value="codex">Codex CLI · cloud</option><option value="ollama_local">Ollama · on this computer</option><option value="claude">Claude CLI · cloud</option><option value="ollama_cloud">Ollama Cloud</option></select></label><label>Model <span class="optional">(optional for CLIs)</span><input id="modelName" type="text" maxlength="160" list="modelOptions" placeholder="Use the CLI's default model" autocomplete="off"><datalist id="modelOptions"></datalist></label></div>
+              <div id="cloudRouteRow" hidden><label class="field-label">Ollama Cloud connection<select id="cloudRoute"><option value="connector">Through signed-in local Ollama</option><option value="direct">Direct API · OLLAMA_API_KEY</option></select></label></div>
+              <div class="engine-status"><span id="providerStatus" role="status"></span><button id="refreshProviders" class="text-button" type="button">Refresh engines</button></div>
+              <div id="cloudNotice" class="cloud-notice"><strong id="cloudDestination">Uses your Codex sign-in</strong><p id="cloudDescription">Selected paragraphs, instructions, protected phrases and your writing sample will be sent to OpenAI. The Word file and its metadata stay in this app.</p><label class="check-label"><input id="allowCloud" type="checkbox"> Allow cloud processing for this document</label></div>
+              <p id="localNotice" class="local-notice" hidden>Selected text goes only to Ollama on this computer. Cloud models are blocked in this mode.</p>
+              <label class="field-label">How should the text read?<textarea id="revisionInstructions" rows="3" maxlength="3000" placeholder="For example: Make this direct and conversational. Keep the technical detail and British English."></textarea></label>
+              <details class="writing-context"><summary>Your voice and protected phrases</summary><label class="field-label">A sample of your own writing <span class="optional">(optional)</span><textarea id="styleSample" rows="4" maxlength="6000" placeholder="Paste a short example to guide vocabulary, tone and sentence construction."></textarea></label><label class="field-label">Keep these phrases exactly as written <span class="optional">(one per line)</span><textarea id="protectedTerms" rows="3" maxlength="20000" placeholder="Product names, technical terms, names or quoted wording"></textarea></label><p class="small-note">Numbers, numeric dates and times, numeric citations, URLs and email addresses are checked automatically. Review written dates, meaning and factual accuracy yourself.</p></details>
+              <details class="paragraph-picker" open><summary id="paragraphSummary">Choose paragraphs</summary><div class="paragraph-actions"><span id="paragraphTotals"></span><button id="selectParagraphs" class="text-button" type="button">Select eligible</button></div><div id="paragraphList"></div></details>
+              <p class="small-note">Paragraph and table styles are retained. Links, fields, comments, tracked changes and mixed inline formatting are kept untouched. Revised wording may change pagination.</p>
+              <button id="generateRevision" class="button primary" type="button">Generate suggestions</button>
+            </fieldset>
+            <div id="revisionProgress" class="revision-progress" role="status" hidden><span class="spinner"></span><div><strong>Preparing suggestions</strong><p id="revisionProgressText">Starting the chosen engine…</p></div><button id="cancelRevision" class="button subtle" type="button">Cancel</button></div>
+            <div id="revisionResults" hidden><div class="review-heading"><div><h2>Review the proposed changes</h2><p id="revisionResultSummary"></p></div><button id="newRevision" class="button subtle" type="button">Start again</button></div><p class="review-note">Each paragraph starts unaccepted. Edit the suggestion if needed, then choose “Check &amp; accept”. Only accepted paragraphs are saved.</p><div id="revisionCards"></div></div>
+            <label class="check-label also-clean"><input id="alsoClean" type="checkbox"> <span id="alsoCleanLabel">Also apply selected watermark and metadata removals</span></label>
+          </section>
+          <div class="save-bar"><div><strong id="selectedCount">0 items selected</strong><span>Saved as a separate .docx file</span></div><button id="saveButton" class="button primary" type="button">Save cleaned copy <span aria-hidden="true">↓</span></button></div>
+        </section>
+        <div class="features"><div><span class="feature-number">01</span><h3>Made for Word files</h3><p>Remove visible watermarks and identifying document properties.</p></div><div><span class="feature-number">02</span><h3>Every edit is yours</h3><p>Compare original and revised paragraphs. Accept changes before saving.</p></div><div><span class="feature-number">03</span><h3>Choose where AI runs</h3><p>Use local Ollama, or opt in to Codex, Claude or Ollama Cloud.</p></div></div>
+        <details class="scope-note"><summary>What can this app change?</summary><p>Cleaning inspects Word shapes, background images, standalone generator credits, and document properties. Ordinary images and custom properties need your selection. Watermarks baked into a photograph cannot be separated from the photograph: removing that item removes the whole image.</p><p>Revise text changes only paragraphs you accept. Complex Word content and comments stay untouched. This is not a complete personal-data scrubber or an AI-text detector, and revisions do not guarantee a particular detector score. Word may add author or application properties again when you edit and save a file.</p><p id="legacyNote">Legacy .doc conversion requires Microsoft Word installed on this computer. Password-protected, signed and macro-enabled files need a regular .docx copy first.</p><p>Selected files and revision reviews are held in this app's memory for 45 minutes of inactivity, until you change the file, or until you close the server. Older .doc files and CLI revisions use temporary local files. Cloud engines receive selected text only after you enable cloud processing and start a revision; provider data policies apply.</p></details>
+        <footer><span>Less clutter. Same ideas.</span><span>WORD WORKSPACE <span class="footer-dot">·</span> REVIEW BEFORE SAVING</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

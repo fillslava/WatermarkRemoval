@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.test-output/
+output/
+*.doc
+*.docx
+*.docm
+*.pdf
+.env
+.env.*
